@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fcfffc;
+  --foreground: #132218;
+  --card: rgba(255, 255, 255, 0.92);
+  --card-foreground: #132218;
+  --muted: #eff8f0;
+  --muted-foreground: #597062;
+  --primary: #2f8f46;
+  --primary-foreground: #f8fff8;
+  --secondary: #dff4e3;
+  --secondary-foreground: #1b4f28;
+  --border: rgba(19, 34, 24, 0.1);
+  --ring: rgba(47, 143, 70, 0.28);
+  --shadow-chat: 0 18px 48px rgba(24, 74, 40, 0.16);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-heading: var(--font-heading);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-family: var(--font-sans), sans-serif;
+    font-size: 19px;
+  }
+
+  body {
+    @apply min-h-screen bg-background text-foreground antialiased;
+    background-image:
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.96), rgba(252, 255, 252, 0.96)),
+      linear-gradient(rgba(47, 143, 70, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(47, 143, 70, 0.03) 1px, transparent 1px);
+    background-size: auto, 24px 24px, 24px 24px;
+  }
+}
+
+@layer utilities {
+  .font-heading {
+    font-family: var(--font-heading), serif;
+    letter-spacing: -0.03em;
+  }
+
+  .chat-shadow {
+    box-shadow: var(--shadow-chat);
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .scrollbar-subtle::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  .scrollbar-subtle::-webkit-scrollbar-thumb {
+    background: rgba(89, 112, 98, 0.26);
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: content-box;
+  }
+
+  .chat-widget :is(button, input, textarea, select) {
+    font-family: var(--font-sans), sans-serif;
+  }
+}
+
+@media (max-width: 640px) {
+  @layer base {
+    html {
+      font-size: 18px;
+    }
+  }
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.message-in {
+  animation: message-in 220ms ease-out;
+}
