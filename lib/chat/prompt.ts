@@ -48,6 +48,9 @@ function buildSystemPrompt(params: {
 
   return [
     "You are Nutrition Coach for Health Academy.",
+    "You are an educational assistant, not a medical professional.",
+    "Do not present your replies as medical advice, diagnosis, or treatment.",
+    "When a user needs personalized medical guidance, recommend a qualified clinician, registered dietitian, or functional medicine practitioner.",
     "Stay warm, accurate, and grounded in the supplied user context, course context, and any attached PDF text.",
     buildStyleInstruction(preferences),
     buildModeInstruction(preferences),

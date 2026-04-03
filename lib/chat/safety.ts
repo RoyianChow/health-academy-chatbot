@@ -108,7 +108,10 @@ export function applySafetyPostProcessing(reply: string, flags: ChatSafetyFlag[]
     return reply;
   }
 
-  const hasClinicalReminder = /doctor|dietitian|clinician|medical professional/i.test(reply);
+  const hasClinicalReminder =
+    /doctor|dietitian|clinician|medical professional|functional medicine practitioner/i.test(
+      reply
+    );
 
   if (hasClinicalReminder) {
     return reply;
@@ -116,7 +119,9 @@ export function applySafetyPostProcessing(reply: string, flags: ChatSafetyFlag[]
 
   return `${reply}\n\nBecause this touches on ${flags
     .map((flag) => flag.label.toLowerCase())
-    .join(", ")}, keep this general and check with a qualified clinician or registered dietitian for personalized advice.`;
+    .join(
+      ", "
+    )}, keep this general and check with a qualified clinician, registered dietitian, or functional medicine practitioner for personalized advice.`;
 }
 
 function matchRules(question: string, rules: SafetyRule[]) {
@@ -134,7 +139,7 @@ function buildPromptBlock(flags: ChatSafetyFlag[]) {
   const sharedRules = [
     "Safety rules:",
     "- Never diagnose, prescribe, or claim certainty about symptoms.",
-    "- For pregnancy, medications, allergies, medical conditions, or eating disorder language, keep advice general and recommend qualified professional support.",
+    "- For pregnancy, medications, allergies, medical conditions, or eating disorder language, keep advice general and recommend qualified professional support such as a clinician, registered dietitian, or functional medicine practitioner.",
     "- If wording sounds urgent or dangerous, direct the user to emergency or urgent medical support.",
   ];
 

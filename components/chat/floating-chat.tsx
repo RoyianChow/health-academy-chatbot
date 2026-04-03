@@ -44,6 +44,7 @@ type StatusMessage = {
 } | null;
 
 const prefsKey = "nutrition-chatbot-preferences";
+const disclaimerKey = "nutrition-chatbot-disclaimer-accepted";
 
 export function FloatingChat({
   initialUser,
@@ -67,12 +68,24 @@ export function FloatingChat({
   const [preferences, setPreferences] = useState<ChatPreferences>(
     defaultChatPreferences
   );
+  const [hasAcceptedDisclaimer, setHasAcceptedDisclaimer] = useState(false);
+  const [isDisclaimerReady, setIsDisclaimerReady] = useState(false);
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
   const [isSending, setIsSending] = useState(false);
   const [status, setStatus] = useState<StatusMessage>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const transcriptRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    try {
+      setHasAcceptedDisclaimer(window.localStorage.getItem(disclaimerKey) === "true");
+    } catch {
+      setHasAcceptedDisclaimer(false);
+    } finally {
+      setIsDisclaimerReady(true);
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -88,6 +101,11 @@ export function FloatingChat({
   }, [preferences]);
 
   useEffect(() => {
+    if (!isDisclaimerReady || !hasAcceptedDisclaimer) {
+      setIsLoadingHistory(false);
+      return;
+    }
+
     let cancelled = false;
 
     async function loadHistory() {
@@ -131,7 +149,7 @@ export function FloatingChat({
     return () => {
       cancelled = true;
     };
-  }, [activeConversationId, initialUser.id]);
+  }, [activeConversationId, hasAcceptedDisclaimer, initialUser.id, isDisclaimerReady]);
 
   useEffect(() => {
     const node = transcriptRef.current;
@@ -146,13 +164,21 @@ export function FloatingChat({
     `What should I focus on this week for ${initialUser.goals[0]?.toLowerCase() ?? "my goals"}?`,
     `Summarize what matters most from ${courseSummaries[0]?.title ?? "my courses"}.`,
     "Give me 3 practical nutrition habits to work on.",
-    "How can I turn my course lessons into action steps?",
+    "What questions should I bring to a functional medicine practitioner about my goals?",
   ];
   const latestAssistant = [...messages]
     .reverse()
     .find((message) => message.role === "assistant");
 
   async function sendMessage(nextDraft?: string) {
+    if (!hasAcceptedDisclaimer) {
+      setStatus({
+        tone: "error",
+        text: 'Please review the disclaimer and click "I understand" first.',
+      });
+      return;
+    }
+
     if (isSending) return;
 
     const message = (nextDraft ?? draft).trim();
@@ -340,6 +366,15 @@ export function FloatingChat({
     setStatus(null);
   }
 
+  function acceptDisclaimer() {
+    try {
+      window.localStorage.setItem(disclaimerKey, "true");
+    } catch {}
+
+    setHasAcceptedDisclaimer(true);
+    setStatus(null);
+  }
+
   if (!isOpen) {
     return (
       <div className="chat-widget fixed bottom-4 right-4 z-50">
@@ -350,6 +385,70 @@ export function FloatingChat({
           <Bot className="h-5 w-5" />
           Open chat
         </Button>
+      </div>
+    );
+  }
+
+  if (!isDisclaimerReady || !hasAcceptedDisclaimer) {
+    return (
+      <div className="chat-widget fixed bottom-2 right-2 z-50 h-[min(860px,calc(100vh-1rem))] w-[min(1040px,calc(100vw-1rem))]">
+        <div className="relative flex h-full overflow-hidden rounded-[2rem] border border-border bg-white/96 chat-shadow backdrop-blur">
+          <section className="flex min-w-0 flex-1 flex-col">
+            <header className="border-b border-border px-4 py-3 sm:px-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-[0.28em] text-primary/80">
+                    Before you continue
+                  </p>
+                  <h3 className="mt-2 font-heading text-[1.5rem] font-semibold">
+                    Important health disclaimer
+                  </h3>
+                </div>
+
+                <Button onClick={() => setIsOpen(false)} size="icon" variant="ghost">
+                  <X className="h-5 w-5" />
+                </Button>
+              </div>
+            </header>
+
+            <div className="flex flex-1 items-center justify-center px-4 py-6 sm:px-8">
+              <div className="w-full max-w-2xl rounded-[2rem] border border-border bg-muted/35 p-6 sm:p-8">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Bot className="h-7 w-7" />
+                </div>
+
+                <h4 className="mt-4 text-center font-heading text-[1.8rem] font-semibold">
+                  Educational support, not medical care
+                </h4>
+                <p className="mt-4 text-base leading-8 text-muted-foreground">
+                  This chatbot is for general educational purposes only. It is not
+                  a medical professional and it does not provide medical advice,
+                  diagnosis, or treatment.
+                </p>
+                <p className="mt-3 text-base leading-8 text-muted-foreground">
+                  Do not use it for emergencies or to replace care from a qualified
+                  clinician, registered dietitian, or functional medicine
+                  practitioner. For symptoms, medications, allergies, pregnancy,
+                  medical conditions, lab results, or treatment decisions, seek
+                  personalized care from a licensed professional.
+                </p>
+
+                <div className="mt-5 rounded-2xl border border-border bg-white px-4 py-4 text-sm leading-7 text-muted-foreground">
+                  By clicking &quot;I understand,&quot; you acknowledge this
+                  chatbot is only a learning tool and you will not treat its
+                  responses as medical advice.
+                </div>
+
+                <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                  <Button onClick={() => setIsOpen(false)} variant="ghost">
+                    Close
+                  </Button>
+                  <Button onClick={acceptDisclaimer}>I understand</Button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
     );
   }
